@@ -388,7 +388,7 @@ function TrinketMenu.TrinketNearReady(bag,slot,itemId)
 		local trinketSlot = bag - 12 -- Convert 13/14 to 1/2
 		local cd = GetTrinketCooldown(trinketSlot)
 		if type(cd) == "table" then
-			return (cd.isOnCooldown == 0 or cd.cooldownRemainingMs <= 30000) and 1 or nil
+			return (cd.isOnCooldown ~= 1 or (cd.cooldownRemainingMs or 0) <= 30000) and 1 or nil
 		end
 	end
 
@@ -397,7 +397,7 @@ function TrinketMenu.TrinketNearReady(bag,slot,itemId)
 	if TrinketMenu.hasGetItemIdCooldown and numId and numId ~= 0 then
 		local cd = GetItemIdCooldown(numId)
 		if type(cd) == "table" then
-			return (cd.isOnCooldown == 0 or cd.cooldownRemainingMs <= 30000) and 1 or nil
+			return (cd.isOnCooldown ~= 1 or (cd.cooldownRemainingMs or 0) <= 30000) and 1 or nil
 		end
 	end
 
@@ -425,7 +425,7 @@ function TrinketMenu.GetCooldownRemaining(invSlot)
 		local trinketSlot = invSlot - 12 -- Convert 13/14 to 1/2
 		local cd = GetTrinketCooldown(trinketSlot)
 		if type(cd) == "table" then
-			return cd.cooldownRemainingMs / 1000
+			return (cd.cooldownRemainingMs or 0) / 1000
 		end
 	end
 
@@ -474,13 +474,13 @@ function TrinketMenu.ProcessAutoQueue(which)
 	if TrinketMenu.hasNampower then
 		local cd = GetTrinketCooldown(which+1)
 		if type(cd) == "table" then
-			enable = cd.itemHasActiveSpell
+			enable = (cd.itemHasActiveSpell == 1) and 1 or 0
 			if cd.isOnIndividualCooldown == 1 then
-				start = cd.individualStartS
-				duration = cd.individualDurationMs / 1000
+				start = cd.individualStartS or 0
+				duration = (cd.individualDurationMs or 0) / 1000
 			elseif cd.isOnCategoryCooldown == 1 then
-				start = cd.categoryStartS
-				duration = cd.categoryDurationMs / 1000
+				start = cd.categoryStartS or 0
+				duration = (cd.categoryDurationMs or 0) / 1000
 			else
 				start = 0
 				duration = 0

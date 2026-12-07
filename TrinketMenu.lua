@@ -194,7 +194,11 @@ function TrinketMenu.ScanBaggedTrinkets()
 				TrinketMenu.BaggedTrinkets[idx].bag = t.bagIndex
 				TrinketMenu.BaggedTrinkets[idx].slot = t.slotIndex
 				TrinketMenu.BaggedTrinkets[idx].name = t.trinketName
-				TrinketMenu.BaggedTrinkets[idx].texture = GetContainerItemInfo(t.bagIndex, t.slotIndex) or t.texture
+				local fallbackTex = t.texture
+				if type(fallbackTex) == "string" and fallbackTex ~= "" and not string.find(fallbackTex, "\\", 1, true) then
+					fallbackTex = "Interface\\Icons\\" .. fallbackTex
+				end
+				TrinketMenu.BaggedTrinkets[idx].texture = GetContainerItemInfo(t.bagIndex, t.slotIndex) or fallbackTex
 				TrinketMenu.BaggedTrinkets[idx].id = t.itemId
 				idx = idx + 1
 			end
@@ -1319,7 +1323,7 @@ function TrinketMenu.CooldownUpdate()
 			if type(cd) == "table" then
 				if cd.isOnCooldown == 1 then
 					start = 1
-					remain = cd.cooldownRemainingMs / 1000
+					remain = (cd.cooldownRemainingMs or 0) / 1000
 				else
 					start = 0
 				end
@@ -1410,7 +1414,7 @@ function TrinketMenu.WriteWornCooldowns()
 		for i=0,1 do
 			local cd = GetTrinketCooldown(i+1)
 			if type(cd) == "table" and cd.isOnCooldown == 1 then
-				TrinketMenu.WriteCooldown(_G["TrinketMenu_Trinket"..i.."Time"], now, cd.cooldownRemainingMs / 1000)
+				TrinketMenu.WriteCooldown(_G["TrinketMenu_Trinket"..i.."Time"], now, (cd.cooldownRemainingMs or 0) / 1000)
 			else
 				TrinketMenu.WriteCooldown(_G["TrinketMenu_Trinket"..i.."Time"], 0, 0)
 			end
@@ -1433,7 +1437,7 @@ function TrinketMenu.WriteMenuCooldowns()
 			if id then
 				local cd = GetItemIdCooldown(tonumber(id))
 				if type(cd) == "table" and cd.isOnCooldown == 1 then
-					TrinketMenu.WriteCooldown(TrinketMenu.MenuTimeFrames[i], now, cd.cooldownRemainingMs / 1000)
+					TrinketMenu.WriteCooldown(TrinketMenu.MenuTimeFrames[i], now, (cd.cooldownRemainingMs or 0) / 1000)
 				else
 					TrinketMenu.WriteCooldown(TrinketMenu.MenuTimeFrames[i], 0, 0)
 				end
